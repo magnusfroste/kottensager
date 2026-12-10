@@ -152,7 +152,7 @@
 
   function ritaUppgift() {
     var u = uppgift();
-    S.forsok = 0; S.last = false;
+    S.forsok = 0; S.last = false; uppgNr++;
     ritaHud();
     el.ordet.textContent = u.svar;
     el.kortRad.innerHTML = '';
@@ -205,15 +205,13 @@
     }
   }
 
+  /* vidare först när rösten har läst klart (minst 1,6 s), och bara om barnet är kvar på samma ord */
+  var uppgNr = 0;
   function vantaOchNasta() {
-    var start = Date.now();
-    (function kolla() {
-      var spelar = false;
-      try { spelar = window.__rostSpelar && window.__rostSpelar(); } catch (e) {}
-      var tid = Date.now() - start;
-      if ((spelar && tid < 6000) || tid < 1600) { setTimeout(kolla, 120); return; }
-      nasta();
-    })();
+    var nr = uppgNr;
+    setTimeout(function () {
+      window.__rostNar(function () { if (nr === uppgNr && S.last && !S.nivaKlar) nasta(); });
+    }, 1600);
   }
 
   function nasta() {
